@@ -42,6 +42,34 @@ def run_query(query):
 
     return result
 
+@app.route("/contacts/<name>")
+def get_contact_by_name(name):
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    cur.execute(
+        """
+        SELECT name, address, phone_number
+        FROM contacts
+        WHERE name = %s;
+        """,
+        (name,)
+    )
+
+    contact = cur.fetchone()
+
+    cur.close()
+    conn.close()
+
+    if contact is None:
+        return "Bu isimde kişi bulunamadı."
+
+    return f"""
+    İsim: {contact[0]}<br>
+    Adres: {contact[1]}<br>
+    Telefon: {contact[2]}
+    """
+
 @app.route('/name')
 def get_names():
     names = run_query(
@@ -78,4 +106,4 @@ def get_addresses():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', debug=True)

@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request
 from database import get_db_connection
 
 import json
@@ -10,16 +10,11 @@ def home():
     return "Phonebook API is running"
 
 
-@app.route("/contacts")
+@app.route("/contacts", methods=["GET"])
 def contacts():
-    conn = get_db_connection()
-    cur = conn.cursor()
-
-    cur.execute("SELECT name, address, phone_number FROM contacts;")
-    contacts = cur.fetchall()
-
-    cur.close()
-    conn.close()
+    contacts = run_query(
+        "SELECT name, address, phone_number FROM contacts;"
+    )
 
     result = []
 
@@ -29,6 +24,58 @@ def contacts():
         )
 
     return "<br>".join(result)
+
+
+@app.route("/contacts", methods=["POST"])
+def add_contact_api():
+    data = request.get_json()
+
+    name = data["name"]
+    address = data["address"]
+    phone_number = data["phone_number"]
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    cur.execute(
+        """
+        INSERT INTO contacts (name, address, phone_number)
+        VALUES (%s, %s, %s);
+        """,
+        (name, address, phone_number)
+    )
+
+    conn.commit()
+
+    cur.close()
+    conn.close()
+
+    return "Kişi başarıyla eklendi."
+
+@app.route("/contact/<name>", methods=["DELETE"])
+def delete_contact_api(name):
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    cur.execute(
+        """
+        DELETE FROM contacts
+        WHERE name = %s;
+        """,
+        (name,)
+    )
+
+    deleted_rows = cur.rowcount
+    conn.commit()
+
+    cur.close()
+    conn.close()
+
+    if deleted_rows == 0:
+        return "Bu isimde kişi bulunamadı."
+
+    return "Kişi başarıyla silindi."
+
 
 def run_query(query):
     conn = get_db_connection()
@@ -41,6 +88,7 @@ def run_query(query):
     conn.close()
 
     return result
+
 
 @app.route("/contacts/<name>")
 def get_contact_by_name(name):

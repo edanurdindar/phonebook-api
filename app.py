@@ -105,6 +105,7 @@ def get_contact_by_name(name):
     )
 
     contact = cur.fetchone()
+    
 
     cur.close()
     conn.close()

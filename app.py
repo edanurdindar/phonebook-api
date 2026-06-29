@@ -2,8 +2,26 @@ from flask import Flask, request
 from database import get_db_connection
 
 import json
+import logging
+import os
 
 app = Flask(__name__)
+
+def configure_logging():
+    # Create formatters and handlers
+    formatter = logging.Formatter('[%(asctime)s] %(levelname)s in %(module)s: %(message)s')
+
+    # Ensure logs directory exists
+    os.makedirs('/var/log', exist_ok=True)
+
+    file_handler = logging.FileHandler('/var/log/phonebook-api.log')
+    file_handler.setFormatter(formatter)
+    file_handler.setLevel(logging.INFO)
+
+    return file_handler
+
+app.logger.addHandler(configure_logging())
+app.logger.setLevel(logging.INFO)
 
 @app.route("/")
 def home():
@@ -16,15 +34,15 @@ def contacts():
         "SELECT name, address, phone_number FROM contacts;"
     )
 
+    app.logger.info(f"{len(contacts)} contacts listed successfully.")
     result = []
-
+    
     for contact in contacts:
         result.append(
             f"{contact[0]} - {contact[1]} - {contact[2]}"
         )
 
     return "<br>".join(result)
-
 
 @app.route("/contacts", methods=["POST"])
 def add_contact_api():
@@ -72,8 +90,10 @@ def delete_contact_api(name):
     conn.close()
 
     if deleted_rows == 0:
+        app.logger.warning(f"Contact not found for delete: {name}")
         return "Bu isimde kişi bulunamadı."
 
+    app.logger.info(f"Contact deleted successfully: {name}")
     return "Kişi başarıyla silindi."
 
 
@@ -111,8 +131,10 @@ def get_contact_by_name(name):
     conn.close()
 
     if contact is None:
+        app.logger.warning(f"Contact not found: {name}")
         return "Bu isimde kişi bulunamadı."
 
+    app.logger.info(f"Contact found: {name}")
     return f"""
     İsim: {contact[0]}<br>
     Adres: {contact[1]}<br>
@@ -151,6 +173,7 @@ def get_addresses():
     result = [address[0] for address in addresses]
 
     return "<br>".join(result)
+
 
 
 

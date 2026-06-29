@@ -25,6 +25,8 @@ services:
     depends_on:
       db: 
         condition: service_healthy
+    volumes:
+      - ./logs:/var/log
 
 volumes:
   db_data:

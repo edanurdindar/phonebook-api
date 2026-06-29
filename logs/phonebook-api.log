@@ -1,3 +1,8 @@
 [2026-06-29 13:25:24,820] WARNING in app: Contact not found for delete: fatma
 [2026-06-29 13:27:08,349] WARNING in app: Contact not found for delete: sevgi
 [2026-06-29 13:33:01,615] INFO in app: 10 contacts listed successfully.
+[2026-06-29 14:32:56,137] WARNING in app: Contact not found: name
+[2026-06-29 14:33:04,671] WARNING in app: Contact not found: name
+[2026-06-29 14:33:05,133] INFO in app: Contact found: Ece Yıldız
+[2026-06-29 14:33:06,234] WARNING in app: Contact not found: eda
+[2026-06-29 14:41:34,363] WARNING in app: Contact not found for delete: serpil
